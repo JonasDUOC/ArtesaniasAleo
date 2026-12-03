@@ -36,6 +36,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.artesaniasaleo.R
 import com.example.artesaniasaleo.model.EstadoCompra
+import com.example.artesaniasaleo.model.EstadoPedido
 import com.example.artesaniasaleo.model.EstadoOperacion
 import com.example.artesaniasaleo.model.EstadoQr
 import com.example.artesaniasaleo.model.EstadoSesion
@@ -77,6 +78,7 @@ import com.example.artesaniasaleo.viewmodel.PerfilViewModel
 import com.example.artesaniasaleo.viewmodel.QrViewModel
 import com.example.artesaniasaleo.viewmodel.RecuperarViewModel
 import com.example.artesaniasaleo.viewmodel.RegistroViewModel
+import com.example.artesaniasaleo.viewmodel.ResumenViewModel
 import com.example.artesaniasaleo.viewmodel.SesionViewModel
 import kotlinx.coroutines.launch
 
@@ -501,8 +503,22 @@ private fun NavegacionPrincipal(
                     // ---------- Administrador ----------
 
                     composable(Rutas.RESUMEN) {
+                        val resumenViewModel: ResumenViewModel = viewModel(factory = fabrica)
+                        val resumen by resumenViewModel.estado.collectAsState()
+                        val mensajeResumen by resumenViewModel.mensaje.collectAsState()
+                        // Se vuelve a pedir al entrar y cuando cambia la cantidad de pedidos
+                        LaunchedEffect(todosLosPedidos.size) { resumenViewModel.cargar() }
+                        LaunchedEffect(mensajeResumen) {
+                            mensajeResumen?.let {
+                                aviso(it)
+                                resumenViewModel.mensajeMostrado()
+                            }
+                        }
                         PantallaResumen(
-                            pedidosPendientes = pedidosPendientes,
+                            estado = resumen,
+                            // Pendientes = todo pedido que aún no se envía
+                            pedidosPendientes = todosLosPedidos.count { it.estado != EstadoPedido.ENVIADO },
+                            onRestaurar = resumenViewModel::restaurarDemo,
                             ventasHoy = ventasHoy,
                             onPendientes = { navController.navigate(Rutas.NOTIFICACIONES) },
                             onInicio = irAInicio,
@@ -605,6 +621,7 @@ private fun NavegacionPrincipal(
                             usuario = usuario,
                             onAlternarBloqueo = { adminViewModel.alternarBloqueo(id) },
                             onHacerAdmin = { adminViewModel.hacerAdmin(id) },
+                            onQuitarAdmin = { adminViewModel.quitarAdmin(id) },
                             onVolver = volver,
                             onMenu = abrirMenu
                         )

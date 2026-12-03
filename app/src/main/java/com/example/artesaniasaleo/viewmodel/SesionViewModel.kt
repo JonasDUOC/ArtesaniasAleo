@@ -3,6 +3,7 @@ package com.example.artesaniasaleo.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.artesaniasaleo.model.EstadoSesion
+import com.example.artesaniasaleo.repository.EstadisticaRepository
 import com.example.artesaniasaleo.repository.SincronizacionRepository
 import com.example.artesaniasaleo.repository.UsuarioRepository
 import kotlinx.coroutines.delay
@@ -18,7 +19,8 @@ import kotlinx.coroutines.launch
 // Vive mientras vive la Activity (se crea en AppNavegacion, fuera del NavHost).
 class SesionViewModel(
     private val usuarioRepository: UsuarioRepository,
-    private val sincronizacionRepository: SincronizacionRepository
+    private val sincronizacionRepository: SincronizacionRepository,
+    private val estadisticaRepository: EstadisticaRepository
 ) : ViewModel() {
 
     // Unidad 3: mientras haya una sesión, se traen los datos del backend a Room cada cierto tiempo.
@@ -34,6 +36,17 @@ class SesionViewModel(
                         delay(INTERVALO_SINCRONIZACION) // delay no bloquea: suspende la corrutina
                     }
                 }
+            }
+        }
+    }
+
+    // Una visita por cada vez que se abre la app (este ViewModel se crea una sola vez, no al rotar)
+    init {
+        viewModelScope.launch {
+            try {
+                estadisticaRepository.registrarVisita()
+            } catch (e: Exception) {
+                // Sin conexión: esa visita no se cuenta
             }
         }
     }

@@ -8,6 +8,7 @@ import com.example.artesaniasaleo.data.local.datastore.SesionDataStore
 import com.example.artesaniasaleo.data.remote.RetrofitInstance
 import com.example.artesaniasaleo.repository.CarritoRepository
 import com.example.artesaniasaleo.repository.CategoriaRepository
+import com.example.artesaniasaleo.repository.EstadisticaRepository
 import com.example.artesaniasaleo.repository.FavoritoRepository
 import com.example.artesaniasaleo.repository.PedidoRepository
 import com.example.artesaniasaleo.repository.ProductoRepository
@@ -33,6 +34,9 @@ class AppViewModelFactory(context: Context) : ViewModelProvider.Factory {
         SincronizacionRepository(api, sesionDataStore, database.sincronizacionDao())
     }
 
+    private val estadisticaRepository by lazy {
+        EstadisticaRepository(api, sesionDataStore, sincronizacionRepository)
+    }
     private val usuarioRepository by lazy {
         UsuarioRepository(database.usuarioDao(), sesionDataStore, api, sincronizacionRepository)
     }
@@ -55,7 +59,9 @@ class AppViewModelFactory(context: Context) : ViewModelProvider.Factory {
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         return when {
             modelClass.isAssignableFrom(SesionViewModel::class.java) ->
-                SesionViewModel(usuarioRepository, sincronizacionRepository) as T
+                SesionViewModel(usuarioRepository, sincronizacionRepository, estadisticaRepository) as T
+            modelClass.isAssignableFrom(ResumenViewModel::class.java) ->
+                ResumenViewModel(estadisticaRepository) as T
             modelClass.isAssignableFrom(LoginViewModel::class.java) ->
                 LoginViewModel(usuarioRepository) as T
             modelClass.isAssignableFrom(RegistroViewModel::class.java) ->

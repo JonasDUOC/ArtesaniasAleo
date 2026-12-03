@@ -244,4 +244,22 @@ class AdminViewModel(
             }
         }
     }
+
+    // El backend rechaza quitar el rol a la cuenta principal
+    fun quitarAdmin(id: Int) {
+        val usuario = usuario(id) ?: return
+        if (!usuario.esAdmin) return
+        viewModelScope.launch {
+            _mensaje.value = try {
+                if (usuarioRepository.usuarioIdSesion.first() == id) {
+                    "No puedes quitarte tu propio rol"
+                } else {
+                    usuarioRepository.cambiarRol(id, "cliente")
+                    "${usuario.nombre} ya no es administrador"
+                }
+            } catch (e: Exception) {
+                e.message ?: "No se pudo cambiar el rol"
+            }
+        }
+    }
 }

@@ -3,6 +3,7 @@ package com.example.artesaniasaleo.data.remote
 import com.example.artesaniasaleo.data.model.AccesoDTO
 import com.example.artesaniasaleo.data.model.CategoriaDTO
 import com.example.artesaniasaleo.data.model.CompraDTO
+import com.example.artesaniasaleo.data.model.EstadisticaDTO
 import com.example.artesaniasaleo.data.model.EstadoDTO
 import com.example.artesaniasaleo.data.model.LoginDTO
 import com.example.artesaniasaleo.data.model.PedidoDTO
@@ -161,4 +162,18 @@ interface ApiService {
         @Path("id") id: Int,
         @Body datos: EstadoDTO
     ): RespuestaDTO<PedidoDTO>
+
+    // ---------- Resumen del administrador ----------
+
+    // Público. Con el token de un admin el backend no la cuenta (un @Header en null no se envía)
+    @POST("estadistica/visita")
+    suspend fun registrarVisita(@Header("Authorization") autorizacion: String?): RespuestaDTO<Any>
+
+    // Solo admin
+    @GET("estadistica")
+    suspend fun obtenerEstadisticas(@Header("Authorization") autorizacion: String): RespuestaDTO<List<EstadisticaDTO>>
+
+    // Solo admin: borra los pedidos y regenera los datos de demostración
+    @POST("estadistica/restaurar")
+    suspend fun restaurarDemo(@Header("Authorization") autorizacion: String): RespuestaDTO<Any>
 }
