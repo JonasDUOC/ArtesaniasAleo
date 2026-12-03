@@ -14,6 +14,13 @@ datastore = "1.2.1" # se agrego
 navigationCompose = "2.9.0" # se agrego
 camerax = "1.4.2" # se agrego: lectura QR
 mlkitBarcode = "17.3.0" # se agrego: lectura QR
+retrofit = "2.11.0" # se agrego: consumo de API REST (Guía 14)
+okhttp = "4.12.0" # se agrego: cliente HTTP que usa Retrofit (se fija la versión 4 para subir fotos)
+coroutines = "1.10.2" # se agrego: corrutinas (Guía 14) y su librería de pruebas (Guía 15)
+kotest = "5.9.1" # se agrego: pruebas unitarias (Guía 15)
+mockk = "1.14.5" # se agrego: simular dependencias en las pruebas (Guía 15)
+junitJupiter = "5.10.0" # se agrego: JUnit 5 (Guía 15)
+junitPlatform = "1.10.0" # se agrego: motor que ejecuta JUnit 5 (misma generación que junitJupiter)
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -41,6 +48,16 @@ androidx-camera-camera2 = { group = "androidx.camera", name = "camera-camera2", 
 androidx-camera-lifecycle = { group = "androidx.camera", name = "camera-lifecycle", version.ref = "camerax" } # se agrego
 androidx-camera-view = { group = "androidx.camera", name = "camera-view", version.ref = "camerax" } # se agrego
 mlkit-barcode-scanning = { group = "com.google.mlkit", name = "barcode-scanning", version.ref = "mlkitBarcode" } # se agrego
+retrofit = { group = "com.squareup.retrofit2", name = "retrofit", version.ref = "retrofit" } # se agrego
+okhttp = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhttp" } # se agrego
+retrofit-converter-gson = { group = "com.squareup.retrofit2", name = "converter-gson", version.ref = "retrofit" } # se agrego
+kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "coroutines" } # se agrego
+kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "coroutines" } # se agrego
+kotest-runner-junit5 = { group = "io.kotest", name = "kotest-runner-junit5", version.ref = "kotest" } # se agrego
+kotest-assertions-core = { group = "io.kotest", name = "kotest-assertions-core", version.ref = "kotest" } # se agrego
+mockk = { group = "io.mockk", name = "mockk", version.ref = "mockk" } # se agrego
+junit-jupiter = { group = "org.junit.jupiter", name = "junit-jupiter", version.ref = "junitJupiter" } # se agrego
+junit-platform-launcher = { group = "org.junit.platform", name = "junit-platform-launcher", version.ref = "junitPlatform" } # se agrego
 
 
 [plugins]
