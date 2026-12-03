@@ -152,6 +152,9 @@ Nuestra versión:  ViewModel → Repository → API → se guarda en Room → la
 | Fotos remotas con `URL.openStream()` + caché en memoria (sin Coil) | El curso no ha visto Coil; `LruCache` evita descargarlas de nuevo al hacer scroll |
 | OkHttp fijado en 4.12 | Retrofit 2.11 trae OkHttp 3; las funciones `toRequestBody`/`toMediaType` para subir fotos son de la versión 4 |
 | Stock validado dos veces: carrito y compra | El carrito avisa antes; la compra (`@Transaction`) vuelve a revisar porque el admin pudo bajarlo entremedio: todo o nada |
+| Estadísticas por día en el backend (`estadistica_diaria`), con 6 días ficticios | El resumen necesita datos de todos los celulares; los días anteriores sirven para la demostración |
+| Visitas: una por apertura de la app, sin contar a la administradora | Mide a los clientes; el backend descarta la visita si el token es de admin |
+| Contraseñas con BCrypt en el backend (reemplaza "sin hash") | La contraseña no se guarda en texto plano ni en el celular |
 
 ---
 
@@ -162,7 +165,7 @@ Nuestra versión:  ViewModel → Repository → API → se guarda en Room → la
 - [ ] ¿Qué se exige sobre el modo offline?
 - [ ] ¿`minSdk` 36 o 33? (en clases se dijo 36, las guías dicen API 33+; con 36 la app solo se instala en Android 16 o superior)
 - [ ] ¿Se acepta Room 2.8 (`androidx.room`) o se exige Room 3 (`androidx.room3`)?
-- [ ] Gráfico de "visitas" del panel admin: el MER no registra visitas. ¿Se agrega una tabla o se usa otra métrica?
+- [ ] Gráfico de "visitas" del panel admin: el MER no registra visitas. ¿Se agrega una tabla o se usa otra métrica? (el equipo agregó la tabla `estadistica_diaria` en el backend)
 - [ ] ¿El repositorio de GitHub debe ser privado? (hoy es público; la Guía 14 lo pide privado, con el docente como colaborador)
 - [x] ¿Hay pauta o fecha de entrega de la EA3? → Sí (mensaje del profesor, 02-12): ver entrada del 03-12.
 - [ ] ¿La Guía 14 se hace en un proyecto aparte (posts de jsonplaceholder) o en la app real?
@@ -174,6 +177,15 @@ Nuestra versión:  ViewModel → Repository → API → se guarda en Room → la
 ## Registro de avances
 
 *(La entrada más reciente va primero. Máximo 5–8 líneas por entrada.)*
+
+### 2026-12-03 — Pruebas en el S24, quitar rol admin y resumen real
+**Autor:** Jonas · **Rama:** `feature/api-rest-backend` (en GitHub, commit `635c4ce`; sin PR)
+
+- **Probado en el S24:** app conectada al backend; flujos de cliente y administradora OK (registro, login, compra con stock descontado, estado del pedido, producto con 2 fotos, bloqueo).
+- **Qué:** botón "Quitar administrador" (no aplica a `admin@aleyleo.cl` ni a uno mismo). Resumen con ventas y visitas de 7 días, pendientes = no enviados y "Restaurar datos de demostración" (borra los pedidos y devuelve su stock). Probado OK.
+- **Dónde:** `EstadisticaDTO`, `EstadisticaRepository`, `ResumenViewModel`, `ResumenEstado` (sealed class), `PantallaResumen`; en el backend, tabla `estadistica_diaria` y rutas `/estadistica`.
+- **Conecta con:** Pantalla → `ResumenViewModel` → `EstadisticaRepository` → `ApiService` → backend → MySQL. El resumen no se copia a Room.
+- **Pendiente:** `PantallaLoginTest`, repetir pruebas unitarias, APK firmado, video, PR, subir el backend y entregar.
 
 ### 2026-12-03 — Prueba 3: entregables, plazo y estado
 **Autor:** Jonas · **Rama:** `feature/api-rest-backend` (sin subir a GitHub)
