@@ -1,0 +1,30 @@
+# Copiar como src/main/resources/application.properties y cambiar los valores CAMBIAR.
+# El archivo real no se sube a GitHub porque tiene la contraseña de MySQL y la clave JWT.
+spring.application.name=aleyleo-backend
+
+# MySQL local
+spring.datasource.url=jdbc:mysql://localhost:3306/aleyleo_db
+spring.datasource.username=root
+spring.datasource.password=CAMBIAR
+
+# update: JPA crea y ajusta las tablas desde las clases de model/ sin borrar datos
+spring.jpa.hibernate.ddl-auto=update
+# muestra el SQL en la consola
+spring.jpa.show-sql=true
+
+server.port=8080
+
+# cierra la conexión a la BD al terminar cada petición
+spring.jpa.open-in-view=false
+
+# JWT: clave de al menos 32 caracteres y horas de duración del token
+jwt.secreto=CAMBIAR
+jwt.horas=24
+
+# carpeta donde se guardan las fotos que sube la admin (se crea sola)
+app.imagenes.carpeta=imagenes-subidas
+spring.servlet.multipart.max-file-size=5MB
+spring.servlet.multipart.max-request-size=6MB
+
+# código de verificación simulado (registro y recuperar contraseña): fijo, no se manda por correo
+app.codigo-verificacion=1234
