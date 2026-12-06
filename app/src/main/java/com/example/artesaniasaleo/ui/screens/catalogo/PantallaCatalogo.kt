@@ -1,5 +1,7 @@
 package com.example.artesaniasaleo.ui.screens.catalogo
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,7 +20,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -77,7 +80,13 @@ fun PantallaCatalogo(
                 Box(modifier = Modifier.weight(1f)) {
                     Buscador(valor = estado.busqueda, onValorChange = onBusquedaChange)
                 }
-                FilledTonalIconButton(onClick = onEscanear, modifier = Modifier.padding(start = 8.dp).size(56.dp)) {
+                OutlinedIconButton(
+                    onClick = onEscanear,
+                    modifier = Modifier.padding(start = 8.dp).size(56.dp),
+                    shape = MaterialTheme.shapes.small,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                    colors = IconButtonDefaults.outlinedIconButtonColors(containerColor = MaterialTheme.colorScheme.surface)
+                ) {
                     Icon(painterResource(R.drawable.ic_qr), contentDescription = "Escanear QR")
                 }
             }
@@ -100,8 +109,8 @@ fun PantallaCatalogo(
                 else -> LazyVerticalGrid(
                     columns = GridCells.Fixed(columnas),
                     contentPadding = PaddingValues(bottom = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     items(estado.productosFiltrados, key = { it.id }) { producto ->
                         TarjetaProducto(
@@ -125,14 +134,14 @@ private fun Buscador(valor: String, onValorChange: (String) -> Unit) {
     TextField(
         value = valor,
         onValueChange = onValorChange,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(16.dp)),
         placeholder = { Text("Buscar artesanías…") },
         leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
         singleLine = true,
-        shape = RoundedCornerShape(14.dp), // border-radius del buscador en el mockup
+        shape = RoundedCornerShape(16.dp), // buscador blanco con borde, como el mockup
         colors = TextFieldDefaults.colors(
-            focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+            focusedContainerColor = MaterialTheme.colorScheme.surface,
+            unfocusedContainerColor = MaterialTheme.colorScheme.surface,
             focusedIndicatorColor = Color.Transparent,
             unfocusedIndicatorColor = Color.Transparent
         )

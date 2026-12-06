@@ -96,8 +96,8 @@ fun PantallaDetalle(
             Column(modifier = Modifier.padding(16.dp)) {
                 Text(producto.nombre, style = MaterialTheme.typography.titleLarge)
                 Text(
-                    text = formatearPrecio(producto.precio),
-                    style = MaterialTheme.typography.titleMedium,
+                    text = formatearPrecio(producto.precio) + " CLP",
+                    style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.padding(top = 8.dp)

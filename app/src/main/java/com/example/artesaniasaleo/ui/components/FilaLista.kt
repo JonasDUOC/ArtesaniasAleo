@@ -40,18 +40,27 @@ fun FilaLista(
     }
 }
 
+// Colores de la etiqueta en el mockup: terracota lleno, terracota claro y verde claro
+enum class TonoEtiqueta { Fuerte, Suave, Exito }
+
 // Etiqueta redondeada (badge del mockup), por ejemplo el estado de un pedido
 @Composable
-fun Etiqueta(texto: String, modifier: Modifier = Modifier) {
+fun Etiqueta(texto: String, modifier: Modifier = Modifier, tono: TonoEtiqueta = TonoEtiqueta.Suave) {
+    val colores = MaterialTheme.colorScheme
+    val (fondo, letra) = when (tono) {
+        TonoEtiqueta.Fuerte -> colores.primary to colores.onPrimary
+        TonoEtiqueta.Suave -> colores.primaryContainer to colores.onPrimaryContainer
+        TonoEtiqueta.Exito -> colores.secondaryContainer to colores.onSecondaryContainer
+    }
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(20.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant
+        shape = RoundedCornerShape(50),
+        color = fondo
     ) {
         Text(
             text = texto,
             style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.primary,
+            color = letra,
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
         )
     }

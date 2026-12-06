@@ -1,5 +1,8 @@
 package com.example.artesaniasaleo.ui.screens.carrito
 
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.animateIntAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,8 +19,10 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -44,6 +49,8 @@ fun PantallaCarrito(
 ) {
     // El total se calcula a partir de los items, no se guarda aparte
     val total = items.sumOf { (producto, cantidad) -> producto.precio * cantidad }
+    // Animación: el total "cuenta" hasta el nuevo valor en vez de saltar (animateIntAsState)
+    val totalAnimado by animateIntAsState(targetValue = total, animationSpec = tween(400), label = "totalCarrito")
 
     Scaffold(
         modifier = modifier,
@@ -68,18 +75,33 @@ fun PantallaCarrito(
                         .padding(top = 32.dp)
                 )
             } else {
-                items.forEach { (producto, cantidad) ->
-                    FilaCarrito(producto, cantidad, onCambiarCantidad)
+                Column(modifier = Modifier.animateContentSize()) { // suaviza el cambio de alto al quitar un producto
+                    items.forEach { (producto, cantidad) ->
+                        FilaCarrito(producto, cantidad, onCambiarCantidad)
+                    }
                 }
-                Text(
-                    text = "Total: ${formatearPrecio(total)}",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.End,
+                // Panel beige del total, como el mockup
+                Surface(
+                    color = MaterialTheme.colorScheme.surfaceVariant,
+                    shape = MaterialTheme.shapes.medium,
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(vertical = 12.dp)
-                )
+                ) {
+                    Row(
+                        modifier = Modifier.padding(16.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text("Total", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                        Text(
+                            text = formatearPrecio(totalAnimado),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                }
                 BotonPrincipal(texto = "Confirmar compra", onClick = onConfirmarCompra)
             }
         }
@@ -123,20 +145,22 @@ private fun FilaCarrito(producto: ProductoUi, cantidad: Int, onCambiarCantidad: 
         BotonCantidad("-") { onCambiarCantidad(producto.id, -1) }
         Text("$cantidad", style = MaterialTheme.typography.bodyMedium)
         // Control de stock: no se puede pedir más de lo que hay
-        BotonCantidad("+", habilitado = cantidad < producto.stock) { onCambiarCantidad(producto.id, 1) }
+        BotonCantidad("+", destacado = true, habilitado = cantidad < producto.stock) { onCambiarCantidad(producto.id, 1) }
     }
     HorizontalDivider(color = MaterialTheme.colorScheme.outline)
 }
 
 @Composable
-private fun BotonCantidad(texto: String, habilitado: Boolean = true, onClick: () -> Unit) {
+private fun BotonCantidad(texto: String, destacado: Boolean = false, habilitado: Boolean = true, onClick: () -> Unit) {
     FilledIconButton(
         onClick = onClick,
         enabled = habilitado,
         modifier = Modifier.size(28.dp),
         colors = IconButtonDefaults.filledIconButtonColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant,
-            contentColor = MaterialTheme.colorScheme.onSurface
+            containerColor = if (destacado) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
+            contentColor = if (destacado) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+            disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+            disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant
         )
     ) {
         Text(texto)

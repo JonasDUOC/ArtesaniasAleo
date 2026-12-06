@@ -46,7 +46,7 @@ fun MenuLateral(opciones: List<OpcionMenu>, modifier: Modifier = Modifier) {
                 NavigationDrawerItem(
                     label = { Text(opcion.texto) },
                     icon = { Icon(opcion.icono, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
-                    badge = { if (opcion.contador > 0) Badge { Text("${opcion.contador}") } },
+                    badge = { if (opcion.contador > 0) Badge(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary) { Text("${opcion.contador}") } },
                     selected = false,
                     onClick = opcion.onClick,
                     modifier = Modifier.padding(horizontal = 12.dp)

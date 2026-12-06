@@ -86,11 +86,12 @@ fun PantallaEditarUsuario(
     usuario: UsuarioUi,
     onAlternarBloqueo: () -> Unit,
     onHacerAdmin: () -> Unit,
+    onQuitarAdmin: () -> Unit,
     onVolver: () -> Unit,
     onMenu: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    // Qué acción espera confirmación ("bloqueo" o "admin"); null = ningún diálogo abierto
+    // Qué acción espera confirmación ("bloqueo", "admin" o "quitar"); null = ningún diálogo abierto
     var accionPendiente by remember { mutableStateOf<String?>(null) }
 
     Scaffold(
@@ -124,6 +125,9 @@ fun PantallaEditarUsuario(
             if (!usuario.esAdmin) {
                 Spacer(Modifier.height(8.dp))
                 BotonSecundario(texto = "Hacer administrador", onClick = { accionPendiente = "admin" })
+            } else {
+                Spacer(Modifier.height(8.dp))
+                BotonSecundario(texto = "Quitar administrador", onClick = { accionPendiente = "quitar" })
             }
         }
     }
@@ -132,6 +136,7 @@ fun PantallaEditarUsuario(
     accionPendiente?.let { accion ->
         val mensaje = when {
             accion == "admin" -> "¿Confirmas otorgar rol de administrador a ${usuario.nombre}?"
+            accion == "quitar" -> "¿Confirmas quitar el rol de administrador a ${usuario.nombre}?"
             usuario.bloqueado -> "¿Confirmas habilitar la cuenta de ${usuario.nombre}?"
             else -> "¿Confirmas bloquear la cuenta de ${usuario.nombre}?"
         }
@@ -140,7 +145,11 @@ fun PantallaEditarUsuario(
             text = { Text(mensaje) },
             confirmButton = {
                 TextButton(onClick = {
-                    if (accion == "admin") onHacerAdmin() else onAlternarBloqueo()
+                    when (accion) {
+                        "admin" -> onHacerAdmin()
+                        "quitar" -> onQuitarAdmin()
+                        else -> onAlternarBloqueo()
+                    }
                     accionPendiente = null
                 }) { Text("Confirmar") }
             },
@@ -161,6 +170,6 @@ private fun VistaUsuarios() {
 @Composable
 private fun VistaEditarUsuario() {
     ArtesaniasAleoTheme {
-        PantallaEditarUsuario(usuario = USUARIOS_DEMO[0], onAlternarBloqueo = {}, onHacerAdmin = {}, onVolver = {}, onMenu = {})
+        PantallaEditarUsuario(usuario = USUARIOS_DEMO[0], onAlternarBloqueo = {}, onHacerAdmin = {}, onQuitarAdmin = {}, onVolver = {}, onMenu = {})
     }
 }

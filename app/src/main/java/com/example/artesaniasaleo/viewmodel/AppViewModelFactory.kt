@@ -5,11 +5,14 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.example.artesaniasaleo.data.local.database.AppDatabase
 import com.example.artesaniasaleo.data.local.datastore.SesionDataStore
+import com.example.artesaniasaleo.data.remote.RetrofitInstance
 import com.example.artesaniasaleo.repository.CarritoRepository
 import com.example.artesaniasaleo.repository.CategoriaRepository
+import com.example.artesaniasaleo.repository.EstadisticaRepository
 import com.example.artesaniasaleo.repository.FavoritoRepository
 import com.example.artesaniasaleo.repository.PedidoRepository
 import com.example.artesaniasaleo.repository.ProductoRepository
+import com.example.artesaniasaleo.repository.SincronizacionRepository
 import com.example.artesaniasaleo.repository.UsuarioRepository
 
 // Crea los ViewModel con sus dependencias (sin Hilt).
@@ -24,23 +27,41 @@ class AppViewModelFactory(context: Context) : ViewModelProvider.Factory {
     private val database by lazy { AppDatabase.getDatabase(appContext) }
     private val sesionDataStore by lazy { SesionDataStore(appContext) }
 
-    private val usuarioRepository by lazy {
-        UsuarioRepository(database.usuarioDao(), sesionDataStore)
+    // Unidad 3: el servicio de Retrofit (uno solo para toda la app) y el repository que copia
+    // a Room lo que llega del backend. Los demás repository los reciben por constructor
+    private val api by lazy { RetrofitInstance.api }
+    private val sincronizacionRepository by lazy {
+        SincronizacionRepository(api, sesionDataStore, database.sincronizacionDao())
     }
-    private val categoriaRepository by lazy { CategoriaRepository(database.categoriaDao()) }
-    // ProductoRepository necesita el contexto para copiar las fotos a la carpeta de la app
-    private val productoRepository by lazy { ProductoRepository(database.productoDao(), appContext) }
+
+    private val estadisticaRepository by lazy {
+        EstadisticaRepository(api, sesionDataStore, sincronizacionRepository)
+    }
+    private val usuarioRepository by lazy {
+        UsuarioRepository(database.usuarioDao(), sesionDataStore, api, sincronizacionRepository)
+    }
+    private val categoriaRepository by lazy {
+        CategoriaRepository(database.categoriaDao(), sesionDataStore, api, sincronizacionRepository)
+    }
+    // ProductoRepository necesita el contexto para leer las fotos elegidas antes de subirlas
+    private val productoRepository by lazy {
+        ProductoRepository(database.productoDao(), appContext, sesionDataStore, api, sincronizacionRepository)
+    }
     private val favoritoRepository by lazy { FavoritoRepository(database.favoritoDao()) }
     private val carritoRepository by lazy { CarritoRepository(database.carritoDao()) }
     // PedidoRepository usa también UsuarioDao para revisar si hay tarjeta antes de comprar
-    private val pedidoRepository by lazy { PedidoRepository(database.pedidoDao(), database.usuarioDao()) }
+    private val pedidoRepository by lazy {
+        PedidoRepository(database.pedidoDao(), database.usuarioDao(), sesionDataStore, api, sincronizacionRepository)
+    }
 
     // Android llama a create() cuando una pantalla pide un ViewModel con viewModel(factory = ...)
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         return when {
             modelClass.isAssignableFrom(SesionViewModel::class.java) ->
-                SesionViewModel(usuarioRepository) as T
+                SesionViewModel(usuarioRepository, sincronizacionRepository, estadisticaRepository) as T
+            modelClass.isAssignableFrom(ResumenViewModel::class.java) ->
+                ResumenViewModel(estadisticaRepository) as T
             modelClass.isAssignableFrom(LoginViewModel::class.java) ->
                 LoginViewModel(usuarioRepository) as T
             modelClass.isAssignableFrom(RegistroViewModel::class.java) ->

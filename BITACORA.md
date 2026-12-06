@@ -9,19 +9,22 @@ Equipo: Jonas y Max · App Android en Kotlin (Jetpack Compose, MVVM, Room)
 ```
 com.example.artesaniasaleo
 ├── data/
-│   └── local/
-│       ├── entity/       ✅ Usuario, PerfilUsuario, Direccion, Tarjeta, Categoria,
-│       │                    Producto, ImagenProducto, CarritoItem, Favorito,
-│       │                    Pedido, PedidoDetalle
-│       ├── relation/     ✅ ProductoConImagenes, CarritoItemConProducto,
-│       │                    DetalleConProducto, PedidoConDetalles, UsuarioConPerfil
-│       ├── dao/          ✅ UsuarioDao, CategoriaDao, ProductoDao, CarritoDao,
-│       │                    FavoritoDao, PedidoDao
-│       ├── database/     ✅ AppDatabase.kt (versión 4; registra entidades y DAOs;
-│       │                    datos semilla: admin, cliente Ana, 4 categorías, 8 productos con stock y foto)
-│       └── datastore/    ✅ SesionDataStore.kt (guarda quién inició sesión)
-├── repository/           ✅ UsuarioRepository, CategoriaRepository, ProductoRepository,
-│                            CarritoRepository, FavoritoRepository, PedidoRepository
+│   ├── local/
+│   │   ├── entity/       ✅ Usuario, PerfilUsuario, Direccion, Tarjeta, Categoria,
+│   │   │                    Producto, ImagenProducto, CarritoItem, Favorito,
+│   │   │                    Pedido, PedidoDetalle
+│   │   ├── relation/     ✅ ProductoConImagenes, CarritoItemConProducto,
+│   │   │                    DetalleConProducto, PedidoConDetalles, UsuarioConPerfil
+│   │   ├── dao/          ✅ UsuarioDao, CategoriaDao, ProductoDao, CarritoDao,
+│   │   │                    FavoritoDao, PedidoDao
+│   │   │                 🔄 SincronizacionDao (guarda en Room lo que llega del backend)
+│   │   ├── database/     🔄 AppDatabase.kt (versión 5; sin datos semilla: llegan del backend)
+│   │   └── datastore/    🔄 SesionDataStore.kt (guarda quién inició sesión y su token JWT)
+│   ├── model/            🔄 DTO del backend: RespuestaDTO, UsuarioDTO, ProductoDTO, PedidoDTO (Unidad 3)
+│   └── remote/           🔄 ApiService, RetrofitInstance, LlamadaApi (errores), MapeosApi (DTO ↔ entidades)
+├── repository/           🔄 UsuarioRepository, CategoriaRepository, ProductoRepository, PedidoRepository
+│                            (escriben en la API y leen de Room) + SincronizacionRepository (API → Room)
+│                         ✅ CarritoRepository, FavoritoRepository (solo Room)
 ├── model/                ✅ UiState de cada pantalla, ProductoUi, CategoriaUi, PedidoUi,
 │                            DatosPagoUiState, PerfilUiState, EstadoOperacion, EstadoSesion,
 │                            EstadoCompra (sealed class), ProductosDemo (solo para @Preview)
@@ -44,9 +47,28 @@ Leyenda: ✅ terminado · 🔄 creado, falta validar · ⬜ por hacer
 
 **Flujo:** Pantalla → ViewModel → Repository → DAO → Room, y de vuelta con Flow → StateFlow → la pantalla se actualiza. Las pantallas nunca tocan el DAO directamente.
 
+**Flujo con backend (Unidad 3):** Pantalla → ViewModel → Repository → ApiService (Retrofit) → Spring Boot → MySQL. La respuesta se copia a Room (SincronizacionDao) y la pantalla se entera por el mismo Flow de siempre. Carrito, favoritos y tarjeta quedan solo en Room.
+
+**Cómo explicarlo (diferencia con la clase):**
+
+```
+Guía 14 / clase:  ViewModel → Repository → API → la pantalla muestra la respuesta
+Nuestra versión:  ViewModel → Repository → API → se guarda en Room → la pantalla lee Room
+```
+
+- **Ida (escribir):** la pantalla avisa al ViewModel → el Repository llama a `ApiService` (Retrofit) → el backend valida y guarda en MySQL. Ej.: al registrarse, el usuario queda en MySQL, igual que en la demo del profesor.
+- **Vuelta (leer):** la respuesta del backend se copia a Room con `SincronizacionDao` → Room avisa por `Flow` → ViewModel (`StateFlow`) → `collectAsState()` → la pantalla se redibuja.
+- **Por qué Room se mantiene:** las pantallas ya leían Room desde la Unidad 2, así que no hubo que reescribirlas; la app muestra lo último guardado si se cae la conexión; carrito, favoritos y tarjeta siguen siendo locales.
+- **Fuente de verdad = backend (MySQL).** Room es solo la copia del celular. `SesionViewModel` vuelve a traer los datos cada 30 s para ver cambios hechos desde otro celular.
+- **Comparación con Spring:** `ApiService` es el "espejo" de los `@RestController` (`@GET` ↔ `@GetMapping`); el DTO de la app tiene la misma forma que el DTO del backend.
+
+**Pruebas (Guía 15):** `src/test` → ValidacionesTest, MapeosApiTest, UsuarioRepositoryTest, LoginViewModelTest (Kotest + MockK). `src/androidTest` → PantallaLoginTest (Compose UI Test).
+
 **Plan:** construir de abajo hacia arriba y terminar primero **registro + login** completos antes del resto.
 
-**Cuenta admin de prueba:** `admin@aleyleo.cl` / `admin123` (se crea sola al instalar la app).
+**Cuentas de prueba:** `admin@aleyleo.cl` / `admin123` y `ana@mail.com` / `123456` (las crea el backend al arrancar).
+
+**URL del backend:** en `local.properties` de cada PC, `api.url=http://IP_DEL_PC:8080/`. Sin esa línea se usa `http://10.0.2.2:8080/` (emulador).
 
 ---
 
@@ -117,7 +139,22 @@ Leyenda: ✅ terminado · 🔄 creado, falta validar · ⬜ por hacer
 | Validaciones en `ui/utils/Validaciones.kt` | Funciones puras reutilizables (ViewModel y demo) y testeables en la Unidad 3 |
 | `Producto.stock` (no está en el MER original) | Requisito de control de stock: se agrega `* stock` a PRODUCTO en el MER y el CU-41 "Gestionar stock" |
 | Menú lateral se abre desde la derecha | El ícono de menú está arriba a la derecha (mockup); `ModalNavigationDrawer` solo abre desde el inicio, así que se envuelve en `LayoutDirection.Rtl` y se vuelve a `Ltr` para su contenido |
+| Room como copia local del backend (Unidad 3) | El backend es la fuente de verdad; las pantallas siguen leyendo Room con Flow, así ViewModels y pantallas no cambiaron y la app muestra lo último guardado si se cae la conexión |
+| Escribir en la API y volver a traer los datos | Cada cambio (crear producto, comprar, bloquear) va al backend y después se sincroniza Room: una sola forma de actualizar la copia |
+| `@Upsert` en `SincronizacionDao` (no `REPLACE`) | `REPLACE` borra y reinserta la fila: dispararía los `ON DELETE CASCADE` y vaciaría carrito y favoritos |
+| Token JWT en DataStore y enviado con `@Header("Authorization")` | El backend identifica al usuario por el token; se pasa como parámetro en cada llamada de `ApiService`, sin interceptores |
+| Sincronización cada 30 s en `SesionViewModel` | El cliente ve cambios de stock y de estado; la administradora recibe los pedidos nuevos aunque se hagan desde otro celular |
+| Un 401 del backend cierra la sesión | Token vencido o cuenta bloqueada: la app vuelve al login |
+| `ApiException` con el mensaje del backend | `pedirDatos` traduce los errores HTTP y de conexión; el ViewModel los muestra como `EstadoOperacion.Error` |
+| DTO en `data/model/` con `@SerializedName` | Estructura de la Guía 14; los nombres del JSON se conservan en el APK firmado |
+| `api.url` en `local.properties` → `BuildConfig.API_URL` | Cada integrante tiene otra IP; no se sube a Git |
+| Fotos subidas al backend (`POST /imagen`), reducidas a JPG | Se ven en todos los celulares; en Room queda solo la ruta `/imagenes/...` |
+| Fotos remotas con `URL.openStream()` + caché en memoria (sin Coil) | El curso no ha visto Coil; `LruCache` evita descargarlas de nuevo al hacer scroll |
+| OkHttp fijado en 4.12 | Retrofit 2.11 trae OkHttp 3; las funciones `toRequestBody`/`toMediaType` para subir fotos son de la versión 4 |
 | Stock validado dos veces: carrito y compra | El carrito avisa antes; la compra (`@Transaction`) vuelve a revisar porque el admin pudo bajarlo entremedio: todo o nada |
+| Estadísticas por día en el backend (`estadistica_diaria`), con 6 días ficticios | El resumen necesita datos de todos los celulares; los días anteriores sirven para la demostración |
+| Visitas: una por apertura de la app, sin contar a la administradora | Mide a los clientes; el backend descarta la visita si el token es de admin |
+| Contraseñas con BCrypt en el backend (reemplaza "sin hash") | La contraseña no se guarda en texto plano ni en el celular |
 
 ---
 
@@ -128,14 +165,60 @@ Leyenda: ✅ terminado · 🔄 creado, falta validar · ⬜ por hacer
 - [ ] ¿Qué se exige sobre el modo offline?
 - [ ] ¿`minSdk` 36 o 33? (en clases se dijo 36, las guías dicen API 33+; con 36 la app solo se instala en Android 16 o superior)
 - [ ] ¿Se acepta Room 2.8 (`androidx.room`) o se exige Room 3 (`androidx.room3`)?
-- [ ] Gráfico de "visitas" del panel admin: el MER no registra visitas. ¿Se agrega una tabla o se usa otra métrica?
-- [ ] ¿El repositorio de GitHub debe ser privado? (hoy es público)
+- [ ] Gráfico de "visitas" del panel admin: el MER no registra visitas. ¿Se agrega una tabla o se usa otra métrica? (el equipo agregó la tabla `estadistica_diaria` en el backend)
+- [ ] ¿El repositorio de GitHub debe ser privado? (hoy es público; la Guía 14 lo pide privado, con el docente como colaborador)
+- [x] ¿Hay pauta o fecha de entrega de la EA3? → Sí (mensaje del profesor, 02-12): ver entrada del 03-12.
+- [ ] ¿La Guía 14 se hace en un proyecto aparte (posts de jsonplaceholder) o en la app real?
+- [ ] ¿Los id del backend pueden ser numéricos o deben ser de texto como en los videos? (se cambiaron a numéricos para calzar con Room)
+- [ ] ¿Dónde debe correr el backend en la entrega? (hoy: PC local con XAMPP, la app llega por la IP de la red)
 
 ---
 
 ## Registro de avances
 
 *(La entrada más reciente va primero. Máximo 5–8 líneas por entrada.)*
+
+### 2026-12-03 — Pruebas en el S24, quitar rol admin y resumen real
+**Autor:** Jonas · **Rama:** `feature/api-rest-backend` (en GitHub, commit `635c4ce`; sin PR)
+
+- **Probado en el S24:** app conectada al backend; flujos de cliente y administradora OK (registro, login, compra con stock descontado, estado del pedido, producto con 2 fotos, bloqueo).
+- **Qué:** botón "Quitar administrador" (no aplica a `admin@aleyleo.cl` ni a uno mismo). Resumen con ventas y visitas de 7 días, pendientes = no enviados y "Restaurar datos de demostración" (borra los pedidos y devuelve su stock). Probado OK.
+- **Dónde:** `EstadisticaDTO`, `EstadisticaRepository`, `ResumenViewModel`, `ResumenEstado` (sealed class), `PantallaResumen`; en el backend, tabla `estadistica_diaria` y rutas `/estadistica`.
+- **Conecta con:** Pantalla → `ResumenViewModel` → `EstadisticaRepository` → `ApiService` → backend → MySQL. El resumen no se copia a Room.
+- **Pendiente:** `PantallaLoginTest`, repetir pruebas unitarias, APK firmado, video, PR, subir el backend y entregar.
+
+### 2026-12-03 — Prueba 3: entregables, plazo y estado
+**Autor:** Jonas · **Rama:** `feature/api-rest-backend` (sin subir a GitHub)
+
+- **Qué pide el profesor:** 4 entregables — código del backend 100 % terminado, código de la app 100 % terminado, video de máximo 7 min y **APK release firmado**. Entrega **antes de las 19:00 del jueves** (el mensaje dice "jueves 01"; el jueves es el **03-12**: confirmar). Envío tardío = nota 1.0. Presentación jueves 03 o sábado 05 (se anuncia el mismo día): defensa con preguntas y programación en vivo; el video no se muestra en clase.
+- **Requisito:** la app debe estar conectada al backend y cumplir todos los casos de uso comprometidos, usando base de datos local (Room) y backend (MySQL).
+- **Estado:** backend corregido (`aleyleo-backend-corregido.zip`, con el script `sql/aleyleo_db.sql`) y app con Retrofit + pruebas (esta rama) escritos el 16-11, **sin compilar ni probar**. GitHub sigue en el PR #21. Falta: levantar backend y MySQL, compilar la app, probar los casos de uso, generar el APK firmado, grabar el video y subir la rama.
+- **Ejemplo del profesor (consumo de API, usuarios):** usa la misma estructura que nuestra app (`data/model`, `data/remote` con interfaz Retrofit + objeto `by lazy` con Gson, repository, ViewModel con `try/catch` de `HttpException`, `10.0.2.2:8080`, permiso `INTERNET`). Diferencias: él permite HTTP con `network_security_config.xml` (nosotros con `usesCleartextTraffic`) y crea la base sola con `createDatabaseIfNotExist=true` en la URL de MySQL (nosotros con el script SQL).
+- **Plan B:** si la rama no compila a tiempo, entregar `main` + backend probado con Postman y explicar el avance de la integración.
+
+### 2026-11-22 — Guía de pruebas de la EA3
+**Autor:** Jonas · **Rama:** `feature/api-rest-backend`
+
+- **Qué:** se preparó una guía paso a paso para probar todo: MySQL (XAMPP + Workbench), backend en IntelliJ + Postman, app en Android Studio, pruebas como clienta y como administradora verificadas en MySQL, casos de error, pruebas unitarias (Guía 15) y APK firmado. Enlace: https://claude.ai/artifact/LL4jS1WeW2q78GAykV8Dnr
+- **Por qué:** ni el backend corregido ni esta rama se han compilado todavía; la guía ordena la primera prueba completa.
+- **Conecta con:** backend `aleyleo-backend-corregido.zip` y los cambios de la app de esta rama.
+- **Pendiente:** ejecutar la guía y anotar aquí qué pruebas pasaron y qué errores aparecieron.
+
+### 2026-11-22 — Se elige la versión completa de la conexión con el backend
+**Autor:** Jonas · **Rama:** `feature/api-rest-backend`
+
+- **Qué:** se decide usar la versión completa (Room como copia local del backend) en vez de la versión simple de la guía, donde la pantalla muestra directo la respuesta de la API.
+- **Por qué:** mantiene las pantallas de la Unidad 2 sin cambios y funciona sin conexión con lo último guardado. En clase el profesor mostró la versión directa: crear un usuario desde la app y verlo en MySQL; en nuestra app eso también pasa (el registro va a MySQL).
+- **Conecta con:** la explicación está en "Arquitectura → Cómo explicarlo".
+- **Pendiente:** compilar en Android Studio, levantar el backend y probar el registro viendo el usuario en MySQL (phpMyAdmin).
+
+### 2026-11-16 — Unidad 3: conexión con el backend, pruebas unitarias y cierre de la Prueba 2
+**Autor:** Jonas · **Rama:** `feature/api-rest-backend`
+
+- **Qué:** la Prueba 2 se presentó el 29-10. Para la EA3 se agregó Retrofit (`data/remote/ApiService`, `RetrofitInstance`), los DTO (`data/model/`), el token en `SesionDataStore`, `SincronizacionDao` + `SincronizacionRepository` (API → Room) y se reescribieron los repository de usuario, categoría, producto y pedido para escribir en el backend. Pruebas con Kotest + MockK y una prueba de UI de `PantallaLogin`. Permiso `INTERNET` y `usesCleartextTraffic`.
+- **Por qué:** la EA3 pide integrar el front con el backend (Guía 14), probar la app (Guía 15) y dejar un APK firmado (3.3.1). Room queda como copia local para no cambiar ViewModels ni pantallas.
+- **Conecta con:** el backend `aleyleo-backend` (versión con id numéricos y `POST /imagen`). Solo cambian `repository/`, `SesionViewModel` (sincroniza cada 30 s), `AppViewModelFactory` e `ImagenArtesania` (fotos por URL).
+- **Pendiente:** compilar en Android Studio (este cambio se escribió sin poder compilarlo), levantar el backend, definir `api.url`, correr las pruebas y generar el APK firmado con el keystore (no subirlo al repo). MER con `stock` y CU-41 siguen pendientes.
 
 ### 2026-10-29 — Imágenes de los productos semilla
 **Autor:** Jonas · **Rama:** `feature/imagenes-semilla`
