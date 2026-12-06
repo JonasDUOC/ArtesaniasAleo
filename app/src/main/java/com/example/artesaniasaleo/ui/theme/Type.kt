@@ -18,10 +18,10 @@ val Typography = Typography(
     displaySmall = Base.displaySmall.copy(fontFamily = FuenteTitulos),
     headlineLarge = Base.headlineLarge.copy(fontFamily = FuenteTitulos),
     headlineMedium = Base.headlineMedium.copy(fontFamily = FuenteTitulos),
-    headlineSmall = Base.headlineSmall.copy(fontFamily = FuenteTitulos),
-    titleLarge = Base.titleLarge.copy(fontFamily = FuenteTitulos),
-    // Barra superior y subtítulos
-    titleMedium = Base.titleMedium.copy(fontFamily = FuenteTextos, fontWeight = FontWeight.Bold),
+    headlineSmall = Base.headlineSmall.copy(fontFamily = FuenteTitulos, fontWeight = FontWeight.SemiBold),
+    titleLarge = Base.titleLarge.copy(fontFamily = FuenteTitulos, fontWeight = FontWeight.SemiBold),
+    // Barra superior y subtítulos (serifa, como el mockup)
+    titleMedium = Base.titleMedium.copy(fontFamily = FuenteTitulos, fontWeight = FontWeight.SemiBold),
     titleSmall = Base.titleSmall.copy(fontFamily = FuenteTextos, fontWeight = FontWeight.Bold),
     // Textos, campos y botones
     bodyLarge = Base.bodyLarge.copy(fontFamily = FuenteTextos),

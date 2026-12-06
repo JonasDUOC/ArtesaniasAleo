@@ -1,5 +1,11 @@
 package com.example.artesaniasaleo.ui.components
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,8 +26,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -29,6 +37,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.artesaniasaleo.ui.theme.ArtesaniasAleoTheme
+import com.example.artesaniasaleo.ui.theme.FuenteTitulos
 import java.text.NumberFormat
 import java.util.Locale
 
@@ -43,12 +52,31 @@ fun TarjetaProducto(
     modifier: Modifier = Modifier,
     imagenUrl: String? = null // ruta de la primera foto; null = degradado provisional
 ) {
+    // Animación del corazón: rebota al marcarlo (spring) y cambia de color (animateColorAsState)
+    val escalaCorazon by animateFloatAsState(
+        targetValue = if (esFavorito) 1.2f else 1f,
+        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy),
+        label = "escalaCorazon"
+    )
+    val fondoCorazon by animateColorAsState(
+        targetValue = if (esFavorito) MaterialTheme.colorScheme.primary else Color.White.copy(alpha = 0.9f),
+        animationSpec = tween(300),
+        label = "fondoCorazon"
+    )
+    val colorCorazon by animateColorAsState(
+        targetValue = if (esFavorito) Color.White else MaterialTheme.colorScheme.primary,
+        animationSpec = tween(300),
+        label = "colorCorazon"
+    )
+    val tituloSerif = MaterialTheme.typography.bodyMedium.copy(fontFamily = FuenteTitulos, fontWeight = FontWeight.Bold)
+
     Card(
         onClick = onClick,
         modifier = modifier,
-        shape = MaterialTheme.shapes.medium, // 10 dp, definido en Shape.kt
+        shape = MaterialTheme.shapes.medium, // definido en Shape.kt
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant // color chip del mockup
+            containerColor = MaterialTheme.colorScheme.surface // tarjeta blanca con borde, como el mockup
         )
     ) {
         Box {
@@ -67,31 +95,30 @@ fun TarjetaProducto(
                     .padding(4.dp)
                     .size(32.dp),
                 colors = IconButtonDefaults.iconButtonColors(
-                    containerColor = Color.White.copy(alpha = 0.85f)
+                    containerColor = fondoCorazon
                 )
             ) {
                 Icon(
                     imageVector = if (esFavorito) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
                     contentDescription = if (esFavorito) "Quitar de favoritos" else "Agregar a favoritos",
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(18.dp)
+                    tint = colorCorazon,
+                    modifier = Modifier.size(18.dp).scale(escalaCorazon)
                 )
             }
         }
         Text(
             text = nombre,
-            style = MaterialTheme.typography.bodyMedium,
+            style = tituloSerif,
             maxLines = 2,
             minLines = 2,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(start = 8.dp, end = 8.dp, top = 6.dp)
+            modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 8.dp)
         )
         Text(
             text = formatearPrecio(precio),
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.Bold,
+            style = tituloSerif,
             color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(start = 8.dp, end = 8.dp, top = 2.dp, bottom = 8.dp)
+            modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 2.dp, bottom = 12.dp)
         )
     }
 }
