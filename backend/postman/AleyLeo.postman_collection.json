@@ -1,0 +1,1295 @@
+{
+  "info": {
+    "name": "Ale y Leo - Backend",
+    "description": "Pruebas del backend Spring Boot. Ejecutar en orden: los logins guardan el token y las creaciones guardan los ids en las variables de la colección. La carpeta 5 se ejecuta a mano, porque hay que elegir una foto del computador.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Sesión",
+      "item": [
+        {
+          "name": "Login admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/usuario/login",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "usuario",
+                "login"
+              ]
+            },
+            "description": "Guarda el token en la variable tokenAdmin",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"admin@aleyleo.cl\",\n  \"contrasena\": \"admin123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "if (r.estado === 'ok') pm.collectionVariables.set('tokenAdmin', r.datos.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Correo disponible (público)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/usuario/disponible?correo=carla@correo.cl",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "usuario",
+                "disponible"
+              ],
+              "query": [
+                {
+                  "key": "correo",
+                  "value": "carla@correo.cl"
+                }
+              ]
+            },
+            "description": "CU-01: datos = true si el correo está libre, false si ya está registrado."
+          }
+        },
+        {
+          "name": "Registro cliente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/usuario",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "usuario"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"carla@correo.cl\",\n  \"contrasena\": \"Clave1234\",\n  \"rut\": \"18.765.432-7\",\n  \"nombres\": \"Carla\",\n  \"apellido\": \"Soto\",\n  \"telefono\": \"912345678\",\n  \"region\": \"Metropolitana\",\n  \"comuna\": \"Santiago\",\n  \"calle\": \"Av. Siempre Viva\",\n  \"numero\": \"742\",\n  \"depto\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "if (r.estado === 'ok') pm.collectionVariables.set('usuarioId', r.datos.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login cliente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/usuario/login",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "usuario",
+                "login"
+              ]
+            },
+            "description": "Guarda el token en la variable token",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"carla@correo.cl\",\n  \"contrasena\": \"Clave1234\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "if (r.estado === 'ok') pm.collectionVariables.set('token', r.datos.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Error: login con clave incorrecta",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/usuario/login",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "usuario",
+                "login"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"carla@correo.cl\",\n  \"contrasena\": \"mala1234\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Error: RUT inválido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/usuario",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "usuario"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"otro@correo.cl\",\n  \"contrasena\": \"Clave1234\",\n  \"rut\": \"12345678-9\",\n  \"nombres\": \"A\",\n  \"apellido\": \"B\",\n  \"region\": \"R\",\n  \"comuna\": \"C\",\n  \"calle\": \"x\",\n  \"numero\": \"1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Login clienta de prueba (Ana)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/usuario/login",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "usuario",
+                "login"
+              ]
+            },
+            "description": "Cuenta de prueba que el backend crea al arrancar, igual que en la app.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"ana@mail.com\",\n  \"contrasena\": \"123456\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Catálogo",
+      "item": [
+        {
+          "name": "Crear categoría (admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/categoria",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "categoria"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Cestería\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "if (r.estado === 'ok') pm.collectionVariables.set('categoriaId', r.datos.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar categorías (público)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/categoria",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "categoria"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Crear producto (admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/producto",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "producto"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categoriaId\": {{categoriaId}},\n  \"titulo\": \"Canasto de mimbre\",\n  \"descripcion\": \"Canasto tejido a mano en mimbre, 30 cm.\",\n  \"precio\": 8990,\n  \"stock\": 15,\n  \"estado\": \"activo\",\n  \"imagenes\": [\n    \"/imagenes/producto_1.jpg\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "if (r.estado === 'ok') pm.collectionVariables.set('productoId', r.datos.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar productos ordenados por precio",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/producto?orden=asc",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "producto"
+              ],
+              "query": [
+                {
+                  "key": "orden",
+                  "value": "asc"
+                }
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Listar productos con inactivos (admin)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/producto?incluirInactivos=true",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "producto"
+              ],
+              "query": [
+                {
+                  "key": "incluirInactivos",
+                  "value": "true"
+                }
+              ]
+            },
+            "description": "Para la gestión de productos. Sin token de administradora se devuelven solo los activos.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Buscar productos por nombre",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/producto?nombre=canasto",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "producto"
+              ],
+              "query": [
+                {
+                  "key": "nombre",
+                  "value": "canasto"
+                }
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Ver producto",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/producto/{{productoId}}",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "producto",
+                "{{productoId}}"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Ver foto de ejemplo (público)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/imagenes/producto_1.jpg",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "imagenes",
+                "producto_1.jpg"
+              ]
+            },
+            "description": "Las fotos se ven sin token. Las de ejemplo están en src/main/resources/static/imagenes."
+          }
+        },
+        {
+          "name": "Editar producto (admin)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/producto/{{productoId}}",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "producto",
+                "{{productoId}}"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categoriaId\": {{categoriaId}},\n  \"titulo\": \"Canasto de mimbre\",\n  \"descripcion\": \"Canasto tejido a mano en mimbre, 30 cm.\",\n  \"precio\": 9490,\n  \"stock\": 15,\n  \"estado\": \"activo\",\n  \"imagenes\": [\n    \"/imagenes/producto_1.jpg\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Error: crear categoría sin token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/categoria",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "categoria"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Madera\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Error: cliente crea categoría",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/categoria",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "categoria"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Madera\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Pedidos",
+      "item": [
+        {
+          "name": "Crear pedido (cliente)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/pedido",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "pedido"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"productoId\": {{productoId}},\n      \"cantidad\": 2\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "if (r.estado === 'ok') pm.collectionVariables.set('pedidoId', r.datos.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ver stock después de comprar",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/producto/{{productoId}}",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "producto",
+                "{{productoId}}"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Error: pedido sin stock",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/pedido",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "pedido"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"productoId\": {{productoId}},\n      \"cantidad\": 999\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Mis pedidos (cliente)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/pedido/mis-pedidos",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "pedido",
+                "mis-pedidos"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Ver pedido",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/pedido/{{pedidoId}}",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "pedido",
+                "{{pedidoId}}"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Todos los pedidos (admin)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/pedido",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "pedido"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Cambiar estado a EN_PREPARACION (admin)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/pedido/{{pedidoId}}/estado",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "pedido",
+                "{{pedidoId}}",
+                "estado"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"EN_PREPARACION\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Cambiar estado a ENVIADO (admin)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/pedido/{{pedidoId}}/estado",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "pedido",
+                "{{pedidoId}}",
+                "estado"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"ENVIADO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Eliminar producto con ventas (admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/producto/{{productoId}}",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "producto",
+                "{{productoId}}"
+              ]
+            },
+            "description": "El producto ya tiene un pedido: no se borra, queda inactivo para conservar el historial.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Usuarios (admin)",
+      "item": [
+        {
+          "name": "Listar usuarios (admin)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/usuario",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "usuario"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Ver mi perfil (cliente)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/usuario/{{usuarioId}}",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "usuario",
+                "{{usuarioId}}"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Editar mi perfil y dirección (cliente)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/usuario/{{usuarioId}}",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "usuario",
+                "{{usuarioId}}"
+              ]
+            },
+            "description": "CU-09 y CU-10. Se cambia solo lo que venga; si viene algún dato de la dirección, región, comuna, calle y número son obligatorios.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"telefono\": \"+56 9 8765 4321\",\n  \"region\": \"Región Metropolitana\",\n  \"comuna\": \"Providencia\",\n  \"calle\": \"Av. Providencia\",\n  \"numero\": \"1550\",\n  \"depto\": \"42\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Bloquear usuario (admin)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/usuario/{{usuarioId}}/acceso",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "usuario",
+                "{{usuarioId}}",
+                "acceso"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"bloqueado\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Error: login de usuario bloqueado",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/usuario/login",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "usuario",
+                "login"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"carla@correo.cl\",\n  \"contrasena\": \"Clave1234\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Desbloquear usuario (admin)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/usuario/{{usuarioId}}/acceso",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "usuario",
+                "{{usuarioId}}",
+                "acceso"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"activo\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Recuperar contraseña (público)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/usuario/recuperar",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "usuario",
+                "recuperar"
+              ]
+            },
+            "description": "CU-07. El código de verificación es simulado (app.codigo-verificacion en application.properties).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"carla@correo.cl\",\n  \"codigo\": \"1234\",\n  \"contrasena\": \"Clave1234\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Imágenes (manual: hay que elegir un archivo)",
+      "item": [
+        {
+          "name": "Subir imagen (admin)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/imagen",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "imagen"
+              ]
+            },
+            "description": "En Body > form-data, en la fila \"archivo\" elige una foto JPG, PNG o WEBP de tu computador. Devuelve la ruta de la foto (por ejemplo /imagenes/abc.jpg) para enviarla en \"imagenes\" al crear o editar un producto.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "archivo",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "tokenAdmin",
+      "value": ""
+    },
+    {
+      "key": "usuarioId",
+      "value": ""
+    },
+    {
+      "key": "categoriaId",
+      "value": ""
+    },
+    {
+      "key": "productoId",
+      "value": ""
+    },
+    {
+      "key": "pedidoId",
+      "value": ""
+    }
+  ]
+}
